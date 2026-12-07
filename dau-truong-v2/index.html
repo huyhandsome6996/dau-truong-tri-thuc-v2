@@ -26,6 +26,8 @@ button.bad{background:#b9352f;color:white;box-shadow:none}
 .team strong{display:block;font-size:30px;color:#a84c20}
 .team.win{background:#ffe08b;outline:3px solid #bd6526}
 .team.out{opacity:.5}
+.team.pickable{cursor:pointer;transition:transform .1s,background .15s}
+.team.pickable:hover{background:#ffefc2;transform:translateY(-2px)}
 .small{font-size:12px;color:#84613e}
 .panel{background:#fffaf0;border:1px solid #e5caa3;border-radius:20px;padding:clamp(16px,3vw,36px);margin:16px 0;box-shadow:0 4px 18px #7f471014}
 .board{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
@@ -38,8 +40,8 @@ button.bad{background:#b9352f;color:white;box-shadow:none}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opt{background:#f8e4b9;border:1px solid #e6bd76;padding:15px;border-radius:12px;font-size:clamp(17px,2.1vw,28px);text-align:left;color:#523321;box-shadow:none;width:100%}
 .opt:disabled{opacity:1;cursor:default}
-.opt.good{background:#28784c;color:white}
-.opt.bad{background:#b9352f;color:white}
+.opt.good{background:#28784c;color:white;border-color:#1f5e3b}
+.opt.bad{background:#b9352f;color:white;border-color:#912621}
 .status{text-align:center;background:#f7d781;padding:18px;border-radius:14px;margin-top:20px;font-size:clamp(18px,2.5vw,30px);font-weight:850}
 .answer{background:#e7f2e3;border:1px solid #80ab79;border-radius:12px;padding:16px;margin-top:16px;font-size:20px}
 .join{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:16px;flex-wrap:wrap}
@@ -363,10 +365,13 @@ function update(s){
 }
 
 async function poll(){
+  const reqKey = key;
   try {
-    const r = await fetch('/state?key=' + encodeURIComponent(key) + '&id=' + encodeURIComponent(id));
+    const r = await fetch('/state?key=' + encodeURIComponent(reqKey) + '&id=' + encodeURIComponent(id));
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    update(await r.json());
+    const data = await r.json();
+    if (reqKey !== key) return;
+    update(data);
   } catch (e) {
     connError = 'Đang kết nối lại…';
     renderNotice();
@@ -446,9 +451,12 @@ function render(){
   const totalQ = s.totalQuestions || 20;
   const canControl = admin && isAdmin;
 
-  $('teams').innerHTML = s.scores.map((v, i) =>
-    `<div class="team ${s.winner === i ? 'win' : ''} ${s.excluded.includes(i) ? 'out' : ''}">Nhóm ${i + 1}<strong>${v}</strong>${canControl ? `<span class="small">${s.counts[i]} thiết bị</span>` : ''}</div>`
-  ).join('');
+  const canPickTeam = canControl && (s.phase === 'open' || s.phase === 'answer');
+  $('teams').innerHTML = s.scores.map((v, i) => {
+    const excluded = s.excluded.includes(i);
+    const pickable = canPickTeam && !excluded;
+    return `<div class="team ${s.winner === i ? 'win' : ''} ${excluded ? 'out' : ''} ${pickable ? 'pickable' : ''}" ${pickable ? `onclick="act('pick_team',{team:${i}})" title="Bấm để chọn Nhóm ${i + 1} trả lời"` : ''}>Nhóm ${i + 1}<strong>${v}</strong>${canControl ? `<span class="small">${s.counts[i]} thiết bị</span>` : ''}</div>`;
+  }).join('');
 
   if (canControl) {
     $('top').style.display = s.phase === 'lobby' ? '' : 'none';
@@ -469,12 +477,25 @@ function render(){
       '</section>';
   } else {
     const q = s.question;
+    const wrongChoices = s.wrongChoices || [];
+    const feedbackText = s.feedback
+      ? (s.feedback.team !== null && s.feedback.team !== undefined
+        ? `Nhóm ${s.feedback.team + 1} • ${s.feedback.correct ? 'CHÍNH XÁC +10' : 'CHƯA CHÍNH XÁC −20'}`
+        : (s.feedback.correct ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC – CÁC NHÓM VẪN CÓ THỂ BẤM CHUÔNG'))
+      : '';
     h = `<section class="panel">
       <div class="bar"><span class="tag">CÂU ${s.active + 1} • ${esc(q.type)}</span><b>${s.used.length}/${totalQ}</b></div>
       <div class="question">${esc(q.text)}</div>
-      <div class="options">${q.options.map((o, i) => `<button class="opt ${s.feedback?.choice === i ? (s.feedback.correct ? 'good' : 'bad') : s.phase === 'reveal' && q.answer?.startsWith(o) ? 'good' : ''}" ${!canControl || s.phase !== 'answer' ? 'disabled' : ''} onclick="act('choose',{choice:${i}})">${esc(o)}</button>`).join('')}</div>
+      <div class="options">${q.options.map((o, i) => {
+        const isWrong = wrongChoices.includes(i) || (s.feedback?.choice === i && !s.feedback.correct);
+        const isGood = (s.feedback?.choice === i && s.feedback.correct) || (s.phase === 'reveal' && q.answer?.startsWith(o));
+        const canClickOpt = canControl && (s.phase === 'open' || s.phase === 'answer') && !isWrong;
+        return `<button class="opt ${isGood ? 'good' : isWrong ? 'bad' : ''}" ${!canClickOpt ? 'disabled' : ''} onclick="act('choose',{choice:${i}})">${esc(o)}</button>`;
+      }).join('')}</div>
       <div class="status">${s.phase === 'open' ? '🔔 MỞ CHUÔNG – GIÀNH QUYỀN TRẢ LỜI' : s.phase === 'answer' ? `🔔 NHÓM ${s.winner + 1} GIÀNH QUYỀN` : 'ĐÁP ÁN'}</div>
-      ${s.feedback ? `<div class="status" style="background:${s.feedback.correct ? '#d9efd9' : '#f7d2c9'}">Nhóm ${s.feedback.team + 1} • ${s.feedback.correct ? 'CHÍNH XÁC +10' : 'CHƯA CHÍNH XÁC −20'}</div>` : ''}
+      ${canControl && s.phase === 'open' ? '<p class="small" style="text-align:center;margin:8px 0 0">Đợi người chơi bấm chuông, hoặc bấm vào ô <b>Nhóm 1–9</b> ở trên để chọn nhóm trả lời (có thể bấm trực tiếp đáp án để kiểm tra).</p>' : ''}
+      ${canControl && s.phase === 'answer' && q.options.length ? '<p class="small" style="text-align:center;margin:8px 0 0">Bấm trực tiếp vào đáp án nhóm chọn để chấm tự động (+10 đúng / −20 sai).</p>' : ''}
+      ${s.feedback ? `<div class="status" style="background:${s.feedback.correct ? '#d9efd9' : '#f7d2c9'}">${feedbackText}</div>` : ''}
       ${player ? `<button class="buzz" ${s.phase !== 'open' || team < 0 || s.excluded.includes(team) ? 'disabled' : ''} onclick="act('buzz')">🔔<br>BẤM CHUÔNG</button>` : ''}
       ${s.phase === 'reveal' && q.answer ? `<div class="answer"><b>Đáp án:</b> ${esc(q.answer)}</div>` : ''}
       ${canControl ? `<div class="actions">${s.phase === 'answer' && !q.options.length ? `<button class="good" onclick="act('correct')">✓ Đúng +10</button><button class="bad" onclick="act('wrong')">✕ Sai −20</button>` : ''}${s.phase !== 'reveal' ? `<button class="secondary" onclick="act('reveal')">Hiện đáp án / bỏ qua</button>` : `<button onclick="act('next')">Câu tiếp theo →</button>`}<button class="secondary" ${s.canUndo ? '' : 'disabled'} onclick="act('undo')">Hoàn tác điểm</button></div>` : ''}

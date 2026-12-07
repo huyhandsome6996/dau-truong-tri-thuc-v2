@@ -27,6 +27,7 @@ def fresh():
         phase='lobby',
         winner=None,
         excluded=[],
+        wrongChoices=[],
         deadline=0,
         rev=0,
         event='',
@@ -131,31 +132,79 @@ def action(d, admin):
         if not (0 <= n < len(Q)) or n in S['used']:
             raise ActionError('Ô câu hỏi không hợp lệ hoặc đã được chọn', 400)
         HISTORY.clear()
-        S.update(active=n, phase='open', winner=None, excluded=[], feedback=None, deadline=0, round=S['round'] + 1)
+        S.update(
+            active=n,
+            phase='open',
+            winner=None,
+            excluded=[],
+            wrongChoices=[],
+            feedback=None,
+            deadline=0,
+            round=S['round'] + 1,
+        )
         event('open')
-    elif a in ('correct', 'wrong', 'choose'):
+    elif a == 'pick_team':
+        if S['active'] is None or S['phase'] not in ('open', 'answer'):
+            raise ActionError('Chỉ có thể chọn nhóm khi đang mở câu hỏi', 409)
+        try:
+            g = int(d['team'])
+        except (KeyError, TypeError, ValueError):
+            raise ActionError('Nhóm không hợp lệ', 400)
+        if not (0 <= g < 9):
+            raise ActionError('Nhóm không hợp lệ', 400)
+        if g in S['excluded']:
+            raise ActionError('Nhóm này đã hết lượt ở câu hiện tại', 403)
+        S.update(phase='answer', winner=g, deadline=0)
+        event('bell')
+    elif a == 'choose':
+        if S['active'] is None or S['phase'] not in ('open', 'answer'):
+            raise ActionError('Không thể chọn đáp án ở trạng thái này', 409)
+        if d.get('round') is not None and d.get('round') != S['round']:
+            raise ActionError('Trạng thái đã thay đổi, vui lòng thử lại', 409)
+        q = Q[S['active']]
+        opts = q['options']
+        try:
+            chosen = int(d['choice'])
+        except (KeyError, TypeError, ValueError):
+            raise ActionError('Lựa chọn không hợp lệ', 400)
+        if not (0 <= chosen < len(opts)):
+            raise ActionError('Lựa chọn không hợp lệ', 400)
+        if chosen in S['wrongChoices']:
+            raise ActionError('Đáp án này đã được chọn sai trước đó', 409)
+        is_correct = q['answer'].startswith(opts[chosen])
+        HISTORY.append(json.loads(json.dumps(S)))
+        g = S['winner'] if S['phase'] == 'answer' else None
+        if g is not None:
+            S['scores'][g] += 10 if is_correct else -20
+        S['feedback'] = {'team': g, 'correct': is_correct, 'choice': chosen}
+        if is_correct:
+            S.update(phase='reveal', deadline=0)
+            event('correct')
+        else:
+            S['wrongChoices'].append(chosen)
+            if g is not None:
+                S['excluded'].append(g)
+            S.update(
+                phase='open' if len(S['excluded']) < 9 else 'reveal',
+                winner=None,
+                deadline=0,
+                round=S['round'] + 1,
+            )
+            event('wrong')
+    elif a in ('correct', 'wrong'):
         if S['phase'] != 'answer':
             raise ActionError('Chưa có nhóm nào giành quyền trả lời', 409)
         if d.get('round') is not None and d.get('round') != S['round']:
             raise ActionError('Trạng thái đã thay đổi, vui lòng thử lại', 409)
         q = Q[S['active']]
-        opts = q['options']
-        chosen = None
-        if a == 'choose':
-            try:
-                chosen = int(d['choice'])
-            except (KeyError, TypeError, ValueError):
-                raise ActionError('Lựa chọn không hợp lệ', 400)
-            if not (0 <= chosen < len(opts)):
-                raise ActionError('Lựa chọn không hợp lệ', 400)
-            a = 'correct' if q['answer'].startswith(opts[chosen]) else 'wrong'
-        elif opts:
+        if q['options']:
             raise ActionError('Câu hỏi này cần chọn đáp án trực tiếp', 400)
         HISTORY.append(json.loads(json.dumps(S)))
         g = S['winner']
-        S['scores'][g] += 10 if a == 'correct' else -20
-        S['feedback'] = {'team': g, 'correct': a == 'correct', 'choice': chosen}
-        if a == 'correct':
+        is_correct = a == 'correct'
+        S['scores'][g] += 10 if is_correct else -20
+        S['feedback'] = {'team': g, 'correct': is_correct, 'choice': None}
+        if is_correct:
             S.update(phase='reveal', deadline=0)
             event('correct')
         else:
@@ -181,6 +230,7 @@ def action(d, admin):
             phase='finished' if len(S['used']) == len(Q) else 'board',
             winner=None,
             excluded=[],
+            wrongChoices=[],
             feedback=None,
             deadline=0,
         )

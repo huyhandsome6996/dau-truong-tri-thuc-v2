@@ -160,11 +160,15 @@ class TestDauTruongAPI(unittest.TestCase):
         self.assertEqual(s['scores'][0], -20)
         self.assertEqual(s['phase'], 'open')
 
+        # Team 2 buzzes and answers wrong (choice 2 is C, since choice 0 is already marked wrong)
         st, _, s = req('/action', 'POST', {'action': 'buzz', 'id': 'p2', 'round': s['round']})
         self.assertEqual(st, 200)
-        st, _, s = req('/action', 'POST', {'action': 'choose', 'choice': 0, 'round': s['round'], 'key': ADMIN_KEY})
+        st, _, err = req('/action', 'POST', {'action': 'choose', 'choice': 0, 'round': s['round'], 'key': ADMIN_KEY})
+        self.assertEqual(st, 409)
+        st, _, s = req('/action', 'POST', {'action': 'choose', 'choice': 2, 'round': s['round'], 'key': ADMIN_KEY})
         self.assertEqual(st, 200)
         self.assertEqual(s['scores'][1], -20)
+        self.assertEqual(s['wrongChoices'], [0, 2])
         self.assertTrue(s['canUndo'])
 
         st, _, s = req('/action', 'POST', {'action': 'undo', 'key': ADMIN_KEY})
@@ -213,6 +217,38 @@ class TestDauTruongAPI(unittest.TestCase):
 
         self.assertEqual(s['phase'], 'finished')
         self.assertEqual(s['scores'][0], 200)
+
+    def test_direct_choose_and_pick_team(self):
+        req('/action', 'POST', {'action': 'join', 'id': 'p2', 'team': 1, 'name': 'Binh'})
+        req('/action', 'POST', {'action': 'start', 'key': ADMIN_KEY})
+        st, _, s = req('/action', 'POST', {'action': 'select', 'n': 0, 'key': ADMIN_KEY})
+        self.assertEqual(st, 200)
+
+        # Admin clicks wrong option A directly in open phase -> marked wrong, bell stays open, scores unchanged
+        st, _, s = req('/action', 'POST', {'action': 'choose', 'choice': 0, 'round': s['round'], 'key': ADMIN_KEY})
+        self.assertEqual(st, 200)
+        self.assertEqual(s['phase'], 'open')
+        self.assertEqual(s['wrongChoices'], [0])
+        self.assertEqual(s['scores'][0], 0)
+
+        # Admin picks Team 1 directly, answers wrong -> -20, Team 1 excluded, bell reopens for Team 2
+        st, _, s = req('/action', 'POST', {'action': 'pick_team', 'team': 0, 'key': ADMIN_KEY})
+        self.assertEqual(st, 200)
+        self.assertEqual(s['winner'], 0)
+        st, _, s = req('/action', 'POST', {'action': 'choose', 'choice': 2, 'round': s['round'], 'key': ADMIN_KEY})
+        self.assertEqual(st, 200)
+        self.assertEqual(s['scores'][0], -20)
+        self.assertEqual(s['excluded'], [0])
+        self.assertEqual(s['wrongChoices'], [0, 2])
+        self.assertEqual(s['phase'], 'open')
+
+        # Team 2 buzzes and chooses correct option B -> +10 and auto-reveals
+        st, _, s = req('/action', 'POST', {'action': 'buzz', 'id': 'p2', 'round': s['round']})
+        self.assertEqual(st, 200)
+        st, _, s = req('/action', 'POST', {'action': 'choose', 'choice': 1, 'round': s['round'], 'key': ADMIN_KEY})
+        self.assertEqual(st, 200)
+        self.assertEqual(s['scores'][1], 10)
+        self.assertEqual(s['phase'], 'reveal')
 
 
 if __name__ == '__main__':
