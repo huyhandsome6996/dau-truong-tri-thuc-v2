@@ -3,95 +3,500 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Đấu trường tri thức</title>
+<title>Đấu Trường Tri Thức — Bảng Điều Khiển</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
+:root{
+  --primary:#ad4c20;
+  --on-primary:#ffffff;
+  --header-accent:#e9ad4b;
+  --canvas:#f8f1e3;
+  --surface:#fffaf0;
+  --on-surface:#523321;
+  --muted:#84613e;
+  --border:#e5caa3;
+  --gold:#e99a43;
+  --gold-hover:#eda34e;
+  --gold-light:#f5ce73;
+  --cream:#f8e4b9;
+  --cream-border:#e6bd76;
+  --correct:#28784c;
+  --correct-soft:#e7f2e3;
+  --wrong:#b9352f;
+  --wrong-soft:#f7d2c9;
+  --winner-gold:#ffe08b;
+  --winner-ring:#bd6526;
+  --shadow:0 6px 20px -4px rgba(82,51,33,.08),0 2px 6px -1px rgba(82,51,33,.04);
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'Be Vietnam Pro',system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f8f1e3;color:#523321;font-family:system-ui,Arial,sans-serif}
-header{background:#ad4c20;color:#fff5db;padding:22px 4vw 20px;text-align:center;border-bottom:7px solid #e9ad4b}
-h1{margin:4px;font-size:clamp(26px,4vw,58px);letter-spacing:.04em}
-header p{margin:4px;font-weight:600}
-main{max-width:1350px;margin:auto;padding:20px}
-button,select,input{font:inherit;border-radius:12px}
-button,select{border:0;padding:12px 18px;font-weight:750;cursor:pointer}
-input{border:1px solid #d6ad79;background:#fff;padding:12px 14px;color:#523321}
-button{background:#e99a43;color:#422410;box-shadow:0 3px 0 #a95823}
-button:hover:not(:disabled){filter:brightness(1.06)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.secondary{background:#fff6dd;border:1px solid #d6ad79;box-shadow:none}
-button.good{background:#28784c;color:white;box-shadow:none}
-button.bad{background:#b9352f;color:white;box-shadow:none}
-.teams{display:grid;grid-template-columns:repeat(9,1fr);gap:9px;margin:15px 0}
-.team{background:#fffaf0;border:1px solid #e4c69a;border-radius:12px;text-align:center;padding:10px 4px}
-.team strong{display:block;font-size:30px;color:#a84c20}
-.team.win{background:#ffe08b;outline:3px solid #bd6526}
-.team.out{opacity:.5}
-.team.pickable{cursor:pointer;transition:transform .1s,background .15s}
-.team.pickable:hover{background:#ffefc2;transform:translateY(-2px)}
-.small{font-size:12px;color:#84613e}
-.panel{background:#fffaf0;border:1px solid #e5caa3;border-radius:20px;padding:clamp(16px,3vw,36px);margin:16px 0;box-shadow:0 4px 18px #7f471014}
-.board{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.tile{min-height:75px;font-size:clamp(25px,4vw,45px);background:#f5ce73;border:2px solid #d88d40}
-.tile:nth-child(2n){background:#eda34e}
-.tile:disabled{background:#e7dfcf;box-shadow:none;border-color:#c9bba5}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.question{font-size:clamp(23px,3.4vw,44px);line-height:1.25;margin:14px 0 22px}
-.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opt{background:#f8e4b9;border:1px solid #e6bd76;padding:15px;border-radius:12px;font-size:clamp(17px,2.1vw,28px);text-align:left;color:#523321;box-shadow:none;width:100%}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background-color:var(--canvas);
+  background-image:
+    radial-gradient(rgba(132,97,62,.07) 1px,transparent 0),
+    radial-gradient(rgba(173,76,32,.04) 1px,transparent 0);
+  background-size:24px 24px;
+  background-position:0 0,12px 12px;
+  color:var(--on-surface);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;transition:background .12s ease-out,border-color .12s ease-out,transform .12s ease-out,box-shadow .15s ease-out}
+button:disabled{opacity:.48;cursor:not-allowed}
+input,select{
+  border:1px solid var(--cream-border);
+  background:#fff;
+  color:var(--on-surface);
+  border-radius:10px;
+  padding:11px 14px;
+}
+.tabular{font-variant-numeric:tabular-nums}
+.sr-icon{width:18px;height:18px;display:inline-block;vertical-align:middle;flex-shrink:0}
+
+/* APP SHELL: 100vh NO-SCROLL ON DESKTOP */
+.app-shell{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+body.desktop-fit .app-shell{
+  height:100vh;
+  max-height:100vh;
+  overflow:hidden;
+}
+
+/* COMPACT TOP HEADER BAR */
+.topbar{
+  background:var(--primary);
+  color:var(--on-primary);
+  border-bottom:4px solid var(--header-accent);
+  padding:10px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-shrink:0;
+}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-eyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.eyebrow-pill{
+  display:inline-flex;align-items:center;
+  padding:2px 8px;border-radius:6px;
+  background:var(--gold-light);color:var(--on-surface);
+  font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+}
+.brand-sub{font-size:13px;opacity:.92;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand h1{
+  margin:0;
+  font-family:var(--font-display);
+  font-size:clamp(22px,2.4vw,34px);
+  line-height:1.15;
+  letter-spacing:-.01em;
+  font-weight:800;
+}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.pill-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:999px;
+  background:var(--surface);color:var(--on-surface);
+  border:1px solid var(--header-accent);
+  font-size:12px;font-weight:700;
+}
+.pill-btn:hover:not(:disabled){background:var(--gold-light)}
+.pill-btn.danger:hover:not(:disabled){background:var(--wrong-soft)}
+.pill-btn.muted-off{background:var(--cream);color:var(--muted)}
+
+/* FLOATING NOTICE BAR (no layout shift) */
+#notice{
+  position:fixed;
+  top:74px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:50;
+  pointer-events:none;
+  max-width:min(680px,92vw);
+}
+.toast{
+  pointer-events:auto;
+  padding:9px 16px;
+  border-radius:999px;
+  background:var(--winner-gold);
+  border:1px solid var(--winner-ring);
+  color:var(--on-surface);
+  font-size:13px;
+  font-weight:700;
+  box-shadow:0 8px 20px rgba(82,51,33,.18);
+  text-align:center;
+}
+.toast.error{
+  background:var(--wrong-soft);
+  border-color:var(--wrong);
+  color:var(--wrong);
+}
+
+/* GOLDEN RATIO WORKSPACE (61.8% / 38.2%) */
+.workspace{
+  flex:1;
+  min-height:0;
+  padding:16px 20px;
+  display:grid;
+  grid-template-columns:61.8fr 38.2fr;
+  gap:20px;
+  align-items:stretch;
+}
+.workspace.single{
+  grid-template-columns:1fr;
+  place-items:center;
+}
+.stage-card,.side-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  height:100%;
+}
+.stage-card{padding:20px 24px;justify-content:space-between;gap:14px}
+.side-card{padding:16px 18px;justify-content:space-between;gap:12px}
+
+/* STAGE HEADER / META */
+.meta-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.tag-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  background:var(--cream);border:1px solid var(--cream-border);
+  color:var(--on-surface);font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+}
+.progress-wrap{display:flex;align-items:center;gap:10px}
+.progress-text{font-family:var(--font-display);font-size:20px;font-weight:800}
+.progress-track{
+  width:130px;height:10px;border-radius:999px;
+  background:var(--cream);border:1px solid var(--border);overflow:hidden;
+}
+.progress-fill{height:100%;background:var(--gold);border-radius:999px;transition:width .25s ease}
+
+/* QUESTION & 2x2 OPTIONS */
+.question-wrap{flex:0 1 auto;display:flex;align-items:center}
+.question-text{
+  margin:0;
+  font-size:clamp(20px,2.2vw,30px);
+  line-height:1.32;
+  font-weight:700;
+  color:var(--on-surface);
+}
+.options-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  flex:1;
+  min-height:0;
+  align-content:center;
+}
+.opt{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;
+  border-radius:12px;
+  background:var(--cream);
+  border:1.5px solid var(--cream-border);
+  color:var(--on-surface);
+  text-align:left;
+  width:100%;
+  min-height:74px;
+}
+.opt:hover:not(:disabled){background:var(--gold-light);border-color:var(--winner-ring)}
 .opt:disabled{opacity:1;cursor:default}
-.opt.good{background:#28784c;color:white;border-color:#1f5e3b}
-.opt.bad{background:#b9352f;color:white;border-color:#912621}
-.status{text-align:center;background:#f7d781;padding:18px;border-radius:14px;margin-top:20px;font-size:clamp(18px,2.5vw,30px);font-weight:850}
-.answer{background:#e7f2e3;border:1px solid #80ab79;border-radius:12px;padding:16px;margin-top:16px;font-size:20px}
-.join{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:16px;flex-wrap:wrap}
-.join img{width:min(340px,78vw);height:auto;background:white;padding:4px}
-.join a{color:#9b451e;overflow-wrap:anywhere}
-.buzz{display:block;width:min(240px,70vw);height:min(240px,70vw);border-radius:50%;margin:22px auto;background:#c65d29;color:white;font-size:28px;border:9px solid #f5ce73;box-shadow:0 7px 0 #843b18}
-.player .teams{grid-template-columns:repeat(3,1fr)}
-.player main{max-width:700px}
-.player .options{grid-template-columns:1fr}
-.player .question{font-size:24px}
-.player .opt{font-size:17px}
-.player .team strong{font-size:22px}
-.tag{letter-spacing:.1em;font-size:13px;font-weight:800;color:#a84c20}
-.rank{padding:12px 18px;background:#f8e4b9;margin:8px 0;border-radius:9px;font-size:22px}
-.preview{background:#ffe6a6;text-align:center;padding:10px 14px;font-weight:600}
-.error{color:#ad3320}
-.members{font-size:14px;text-align:left}
-.members button{padding:3px 7px;font-size:12px}
-.lobby-summary{text-align:center;font-size:24px;font-weight:800}
-.auth-box{max-width:560px;margin:24px auto}
-.auth-box h2{margin-top:0;color:#a84c20}
-.input-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.input-row input{flex:1;min-width:200px}
-.hint{background:#f8e4b9;border:1px solid #e6bd76;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px;line-height:1.55}
-.hint ul{margin:8px 0 0 18px;padding:0}
-.hint code{background:#fffaf0;padding:2px 6px;border-radius:6px;font-size:13px}
-.join-badge{margin-top:10px;padding:8px 12px;background:#e7f2e3;border:1px solid #80ab79;border-radius:10px;font-size:14px;font-weight:700;color:#245c3c}
-.switch-link{display:inline-block;margin-top:14px;color:#9b451e;font-weight:700}
-@media(max-width:700px){
-  .teams{grid-template-columns:repeat(3,1fr)}
-  .board{gap:8px}
-  .tile{min-height:52px;padding:5px}
-  .options{grid-template-columns:1fr}
-  main{padding:12px}
+.opt-left{display:flex;align-items:center;gap:12px;min-width:0}
+.opt-badge{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--surface);border:1.5px solid var(--cream-border);
+  color:var(--on-surface);
+  font-family:var(--font-display);font-size:19px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.opt-label{font-size:clamp(15px,1.45vw,21px);font-weight:700;line-height:1.28}
+.opt-mark{font-size:20px;font-weight:800;flex-shrink:0}
+.opt.good{background:var(--correct);border-color:var(--correct);color:#fff}
+.opt.good .opt-badge{background:#fff;color:var(--correct);border-color:#fff}
+.opt.bad{background:var(--wrong);border-color:var(--wrong);color:#fff}
+.opt.bad .opt-badge{background:#fff;color:var(--wrong);border-color:#fff}
+
+/* LIVE STATUS & FEEDBACK STRIP */
+.status-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;border-radius:12px;
+  background:var(--canvas);border:1px solid var(--border);flex-shrink:0;
+}
+.status-left{display:flex;align-items:center;gap:10px;min-width:0}
+.bell-dot{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--winner-gold);border:1.5px solid var(--winner-ring);
+  color:var(--primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.status-text{font-size:14px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.feedback-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;
+}
+.feedback-pill.good{background:var(--correct-soft);border:1px solid var(--correct);color:var(--correct)}
+.feedback-pill.bad{background:var(--wrong-soft);border:1px solid var(--wrong);color:var(--wrong)}
+.answer-box{
+  padding:11px 14px;border-radius:12px;
+  background:var(--correct-soft);border:1px solid #80ab79;
+  font-size:clamp(14px,1.25vw,17px);line-height:1.35;flex-shrink:0;
+}
+
+/* ACTION BAR */
+.action-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-top:12px;border-top:1px solid var(--border);flex-shrink:0;
+}
+.action-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 16px;border-radius:10px;
+  font-size:14px;font-weight:700;
+}
+.btn-primary{background:var(--gold);color:var(--on-surface);border:1px solid var(--cream-border);box-shadow:0 2px 0 #a95823}
+.btn-primary:hover:not(:disabled){background:var(--gold-hover)}
+.btn-secondary{background:var(--surface);color:var(--on-surface);border:1px solid var(--border)}
+.btn-secondary:hover:not(:disabled){background:var(--cream)}
+.btn-good{background:var(--correct);color:#fff}
+.btn-good:hover:not(:disabled){filter:brightness(1.08)}
+.btn-bad{background:var(--wrong);color:#fff}
+.btn-bad:hover:not(:disabled){filter:brightness(1.08)}
+
+/* RIGHT SIDEBAR: 3x3 SCOREBOARD */
+.side-head{padding-bottom:10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.side-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side-title{margin:0;font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:-.01em}
+.live-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 9px;border-radius:999px;
+  background:var(--correct-soft);border:1px solid var(--correct);
+  color:var(--correct);font-size:11px;font-weight:700;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--correct)}
+.side-sub{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.teams-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(3,1fr);
+  gap:10px;
+  flex:1;
+  min-height:0;
+}
+.team{
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:10px 12px;border-radius:12px;
+  background:var(--canvas);border:1px solid var(--border);
+  text-align:left;min-height:0;overflow:hidden;
+}
+.team.pickable{cursor:pointer}
+.team.pickable:hover{background:var(--cream);border-color:var(--winner-ring)}
+.team.win{
+  background:var(--winner-gold);
+  border-color:var(--winner-ring);
+  box-shadow:0 0 0 2px var(--winner-ring),0 8px 18px -4px rgba(189,101,38,.25);
+}
+.team.out{
+  background:var(--canvas);
+  border:1.5px dashed var(--border);
+  opacity:.72;
+}
+.team-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px;font-weight:700}
+.team.out .team-top{color:var(--muted)}
+.team strong{
+  display:block;
+  font-size:clamp(22px,2.2vw,30px);
+  line-height:1.05;
+  font-weight:800;
+  color:var(--on-surface);
+}
+.team.out strong,.team strong.neg{color:var(--wrong)}
+.team-dev{font-size:11.5px;color:var(--muted);font-weight:600}
+.team.win .team-dev{color:var(--on-surface)}
+.side-foot{
+  padding-top:10px;border-top:1px solid var(--border);
+  text-align:center;font-size:12.5px;color:var(--muted);flex-shrink:0;
+}
+.side-foot .g{color:var(--correct);font-weight:800}
+.side-foot .r{color:var(--wrong);font-weight:800}
+
+/* BOARD (20 TILES 5x4 FILLING STAGE) */
+.board-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  grid-template-rows:repeat(4,1fr);
+  gap:12px;
+  flex:1;
+  min-height:0;
+}
+.tile{
+  border-radius:14px;
+  font-family:var(--font-display);
+  font-size:clamp(24px,2.8vw,40px);
+  font-weight:800;
+  color:var(--on-surface);
+  background:linear-gradient(180deg,var(--gold-light),#efc160);
+  border:2px solid #d88d40;
+  box-shadow:0 3px 0 #b86a27;
+  display:flex;align-items:center;justify-content:center;
+}
+.tile:nth-child(2n){background:linear-gradient(180deg,#f3be65,var(--gold-hover))}
+.tile:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.04)}
+.tile:disabled{
+  background:#e7dfcf;border-color:#c9bba5;color:#8e7d69;box-shadow:none;opacity:1;
+}
+
+/* LOBBY */
+.lobby-stage{
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:14px;
+}
+.qr-frame{
+  padding:12px;background:#fff;border-radius:16px;
+  border:2px solid var(--cream-border);
+  box-shadow:var(--shadow);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.qr-frame img{width:min(260px,32vh);height:min(260px,32vh);display:block}
+.lobby-url{
+  font-size:14px;font-weight:700;color:var(--primary);
+  background:var(--canvas);border:1px solid var(--border);
+  padding:7px 14px;border-radius:999px;text-decoration:none;
+  max-width:100%;overflow-wrap:anywhere;
+}
+.lobby-stats{font-size:18px;font-weight:800;color:var(--on-surface)}
+.members-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  gap:10px;flex:1;min-height:0;
+}
+.member-card{
+  background:var(--canvas);border:1px solid var(--border);border-radius:12px;
+  padding:8px 10px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.member-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;padding-bottom:4px;border-bottom:1px solid var(--border);flex-shrink:0}
+.member-list{flex:1;overflow-y:auto;margin-top:5px;display:flex;flex-direction:column;gap:4px}
+.member-chip{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:3px 7px;font-size:12px;font-weight:600;
+}
+.member-chip button{
+  padding:1px 6px;border-radius:6px;background:var(--wrong-soft);color:var(--wrong);font-size:12px;font-weight:800;
+}
+
+/* LEADERBOARD */
+.podium{
+  flex:1;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end;padding:12px 0;
+}
+.podium-col{
+  background:var(--cream);border:1.5px solid var(--cream-border);border-radius:16px;
+  padding:16px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px;
+}
+.podium-col.first{background:var(--winner-gold);border-color:var(--winner-ring);min-height:220px;box-shadow:0 0 0 2px var(--winner-ring)}
+.podium-col.second{min-height:175px}
+.podium-col.third{min-height:145px}
+.podium-medal{font-size:30px;line-height:1}
+.podium-team{font-family:var(--font-display);font-size:22px;font-weight:800}
+.podium-score{font-size:26px;font-weight:800;color:var(--primary)}
+.rank-list{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;min-height:0}
+.rank{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-radius:10px;
+  background:var(--canvas);border:1px solid var(--border);
+  font-size:16px;font-weight:700;
+}
+.rank strong{color:var(--primary);font-size:18px}
+
+/* AUTH / OFFLINE CARD */
+.auth-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  box-shadow:var(--shadow);padding:28px 30px;max-width:580px;width:100%;
+}
+.auth-card h2{margin:0 0 8px;font-family:var(--font-display);font-size:26px;color:var(--primary)}
+.auth-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 8px}
+.auth-row input{flex:1;min-width:200px}
+.hint{
+  background:var(--cream);border:1px solid var(--cream-border);border-radius:12px;
+  padding:12px 16px;margin-top:14px;font-size:13.5px;line-height:1.55;
+}
+.hint ul{margin:6px 0 0 18px;padding:0}
+.hint code{background:var(--surface);padding:2px 6px;border-radius:6px;font-size:12.5px}
+.switch-link{display:inline-block;margin-top:14px;color:var(--primary);font-weight:700;text-decoration:none}
+.switch-link:hover{text-decoration:underline}
+
+/* PLAYER MOBILE LAYOUT */
+body.player .app-shell{height:auto;max-height:none;overflow:visible}
+body.player .topbar{padding:12px 16px}
+body.player .brand h1{font-size:22px}
+body.player .brand-sub{display:none}
+.player-main{max-width:680px;width:100%;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.player-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.player-teams{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.player-teams .team{padding:8px}
+.player-teams .team strong{font-size:20px}
+.join-badge{
+  margin-top:10px;padding:8px 12px;border-radius:10px;
+  background:var(--correct-soft);border:1px solid var(--correct);
+  color:var(--correct);font-size:13.5px;font-weight:700;
+}
+.buzz{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:min(210px,62vw);height:min(210px,62vw);
+  border-radius:50%;margin:16px auto 6px;
+  background:linear-gradient(180deg,#d86a34,#b84f1e);
+  color:#fff;font-size:24px;font-weight:800;
+  border:8px solid var(--gold-light);
+  box-shadow:0 7px 0 #843b18,0 12px 24px rgba(132,59,24,.28);
+}
+.buzz:active:not(:disabled){transform:translateY(4px);box-shadow:0 3px 0 #843b18}
+body.player .options-grid{grid-template-columns:1fr;gap:10px}
+body.player .opt{min-height:54px;padding:12px 14px}
+body.player .opt-badge{width:32px;height:32px;font-size:16px}
+body.player .opt-label{font-size:16px}
+body.player .question-text{font-size:20px}
+
+@media(max-width:980px){
+  body.desktop-fit .app-shell{height:auto;max-height:none;overflow:visible}
+  .workspace{grid-template-columns:1fr;padding:14px;gap:14px}
+  .options-grid{grid-template-columns:1fr}
+  .board-grid{grid-template-columns:repeat(4,1fr);grid-template-rows:auto}
+  .tile{min-height:60px}
+  .podium{grid-template-columns:1fr;align-items:stretch}
+  .podium-col.first,.podium-col.second,.podium-col.third{min-height:auto}
 }
 </style>
 </head>
 <body>
-<header>
-  <div>GAMESHOW LỊCH SỬ • 1975–1986</div>
-  <h1>ĐẤU TRƯỜNG TRI THỨC</h1>
-  <p>Ngược dòng thời gian – Khám phá thời kỳ bao cấp</p>
-</header>
-<div id="notice"></div>
-<main>
-  <div id="top"></div>
-  <div id="teams" class="teams"></div>
-  <div id="content"></div>
-  <div id="foot"></div>
-</main>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-eyebrow">
+        <span class="eyebrow-pill">GAMESHOW LỊCH SỬ • 1975–1986</span>
+        <span class="brand-sub">Ngược dòng thời gian – Khám phá thời kỳ bao cấp</span>
+      </div>
+      <h1>ĐẤU TRƯỜNG TRI THỨC</h1>
+    </div>
+    <nav id="toolbar" class="toolbar" aria-label="Điều khiển dẫn chương trình"></nav>
+  </header>
+
+  <div id="notice"></div>
+  <div id="app" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+</div>
+
 <script>
 const params = new URLSearchParams(location.search);
 const role = params.get('role') || 'admin';
@@ -108,12 +513,12 @@ let state = null;
 let lastRev = -1;
 let signature = '';
 let audio = null;
+let soundEnabled = true;
 let offset = 0;
 let busy = false;
 let isAdmin = false;
 let authChecked = false;
 let authError = '';
-let adminUiMounted = false;
 let actionNotice = '';
 let actionNoticeError = false;
 let connError = '';
@@ -122,17 +527,27 @@ let noticeTimer = null;
 const $ = x => document.getElementById(x);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+const ICONS = {
+  fs: '<svg class="sr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  volOn: '<svg class="sr-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
+  volOff: '<svg class="sr-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>',
+  replay: '<svg class="sr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  logout: '<svg class="sr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  bell: '<svg class="sr-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-4.5-5.8V4a1.5 1.5 0 0 0-3 0v1.2A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>',
+  block: '<svg class="sr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>',
+};
+
 function renderNotice(){
   if (connError) {
-    $('notice').innerHTML = `<div class="preview error">${esc(connError)}</div>`;
+    $('notice').innerHTML = `<div class="toast error">${esc(connError)}</div>`;
   } else if (actionNotice) {
-    $('notice').innerHTML = `<div class="preview ${actionNoticeError ? 'error' : ''}">${esc(actionNotice)}</div>`;
+    $('notice').innerHTML = `<div class="toast ${actionNoticeError ? 'error' : ''}">${esc(actionNotice)}</div>`;
   } else {
     $('notice').innerHTML = '';
   }
 }
 
-function showNotice(msg, isError = false, ms = 4500){
+function showNotice(msg, isError = false, ms = 4200){
   actionNotice = msg;
   actionNoticeError = isError;
   clearTimeout(noticeTimer);
@@ -159,7 +574,7 @@ function enableAudio(){
 }
 
 function sound(e){
-  if (!audio || (!isAdmin && role !== 'display')) return;
+  if (!soundEnabled || !audio || (!isAdmin && role !== 'display')) return;
   const notes = {
     bell: [880, 1320, 1040],
     correct: [523, 659, 784, 1047],
@@ -180,6 +595,13 @@ function sound(e){
     o.start(t);
     o.stop(t + 0.36);
   });
+}
+
+function testSound(){
+  enableAudio();
+  soundEnabled = true;
+  renderToolbar();
+  sound('bell');
 }
 
 async function toggleFullscreen(){
@@ -218,19 +640,21 @@ const playerUrl = params.get('lan')
   ? `http://${esc(lan)}:${location.port}/?role=player`
   : `${location.protocol}//${location.host}/?role=player`;
 
-function mountAdminChrome(){
-  if (adminUiMounted) return;
-  adminUiMounted = true;
-  $('top').innerHTML = `<div class="panel join"><img src="/qr" alt="QR tham gia"><div><b>Quét QR để tham gia</b><br><a href="${playerUrl}" target="_blank">${playerUrl}</a><br><small>Quét mã QR hoặc mở liên kết trên điện thoại</small></div></div>`;
-  $('foot').innerHTML = '<div class="bar"><button class="secondary" onclick="toggleFullscreen()">Toàn màn hình (K)</button><button class="secondary" onclick="enableAudio();sound(\'bell\')">🔊 Thử âm thanh</button><button class="secondary" onclick="if(confirm(\'Xóa toàn bộ điểm và chơi lại?\'))act(\'reset\')">Chơi lại</button><button class="secondary" onclick="logoutAdmin()">Đăng xuất quản trị</button></div>';
-}
-
-function unmountAdminChrome(){
-  adminUiMounted = false;
-  $('top').innerHTML = '';
-  $('top').style.display = '';
-  $('teams').innerHTML = '';
-  $('foot').innerHTML = '';
+function renderToolbar(){
+  const tb = $('toolbar');
+  if (!tb) return;
+  if (admin && isAdmin) {
+    tb.innerHTML = `
+      <button type="button" class="pill-btn" onclick="toggleFullscreen()">${ICONS.fs}<span>Toàn màn hình (K)</span></button>
+      <button type="button" class="pill-btn" onclick="testSound()">${ICONS.volOn}<span>Thử âm thanh</span></button>
+      <button type="button" class="pill-btn" onclick="if(confirm('Xóa toàn bộ điểm và chơi lại?'))act('reset')">${ICONS.replay}<span>Chơi lại</span></button>
+      <button type="button" class="pill-btn danger" onclick="logoutAdmin()">${ICONS.logout}<span>Đăng xuất quản trị</span></button>
+    `;
+  } else if (!player && !admin) {
+    tb.innerHTML = `<button type="button" class="pill-btn" onclick="enableAudio();toggleFullscreen()">${ICONS.fs}<span>Toàn màn hình (K)</span></button>`;
+  } else {
+    tb.innerHTML = '';
+  }
 }
 
 function logoutAdmin(){
@@ -239,7 +663,7 @@ function logoutAdmin(){
   isAdmin = false;
   authError = '';
   history.replaceState(null, '', buildAdminUrl(''));
-  unmountAdminChrome();
+  renderToolbar();
   signature = '';
   render();
 }
@@ -267,7 +691,7 @@ async function submitAdminKey(e){
       authError = '';
       localStorage.setItem('admin_key', key);
       history.replaceState(null, '', buildAdminUrl(key));
-      mountAdminChrome();
+      renderToolbar();
       signature = '';
       update(s);
     } else {
@@ -311,7 +735,7 @@ async function act(action, d = {}){
         key = '';
         isAdmin = false;
         authError = 'Sai mã quản trị. Vui lòng đăng nhập lại.';
-        unmountAdminChrome();
+        renderToolbar();
         signature = '';
         render();
       }
@@ -340,7 +764,7 @@ function update(s){
         if (curParams.get('key') !== key) {
           history.replaceState(null, '', buildAdminUrl(key));
         }
-        mountAdminChrome();
+        renderToolbar();
       }
     } else {
       if (key) {
@@ -348,9 +772,9 @@ function update(s){
         localStorage.removeItem('admin_key');
         key = '';
       }
-      if (isAdmin || adminUiMounted) {
+      if (isAdmin) {
         isAdmin = false;
-        unmountAdminChrome();
+        renderToolbar();
       }
     }
   }
@@ -426,33 +850,133 @@ async function join(v){
   }
 }
 
+function parseOption(text, idx){
+  const m = String(text).match(/^([A-D])\.\s*(.*)$/);
+  if (m) return { badge: m[1], body: m[2] };
+  if (text === 'Đúng') return { badge: 'Đ', body: text };
+  if (text === 'Sai') return { badge: 'S', body: text };
+  return { badge: String.fromCharCode(65 + idx), body: text };
+}
+
+function renderScoreboardSidebar(s, canControl){
+  const canPickTeam = canControl && (s.phase === 'open' || s.phase === 'answer');
+  const cards = s.scores.map((v, i) => {
+    const isWin = s.winner === i;
+    const isOut = s.excluded.includes(i);
+    const pickable = canPickTeam && !isOut;
+    const icon = isWin
+      ? `<span style="color:var(--primary)">${ICONS.bell}</span>`
+      : isOut
+      ? `<span style="color:var(--wrong)">${ICONS.block}</span>`
+      : '';
+    return `<div class="team ${isWin ? 'win' : ''} ${isOut ? 'out' : ''} ${pickable ? 'pickable' : ''}" ${pickable ? `onclick="act('pick_team',{team:${i}})" title="Bấm để chọn Nhóm ${i + 1} trả lời"` : ''}>
+      <div class="team-top"><span>Nhóm ${i + 1}</span>${icon}</div>
+      <strong class="tabular ${v < 0 ? 'neg' : ''}">${v}</strong>
+      <span class="team-dev tabular">${s.counts[i]} thiết bị</span>
+    </div>`;
+  }).join('');
+
+  return `<aside class="side-card" aria-label="Bảng điểm 9 nhóm">
+    <div class="side-head">
+      <div class="side-head-row">
+        <h2 class="side-title">BẢNG ĐIỂM 9 NHÓM</h2>
+        <span class="live-pill"><span class="live-dot"></span>Trực tiếp</span>
+      </div>
+      <p class="side-sub">${canPickTeam ? 'Bấm vào nhóm để cấp quyền trả lời nhanh' : 'Điểm cập nhật trực tiếp theo từng câu hỏi'}</p>
+    </div>
+    <div id="teams" class="teams-grid">${cards}</div>
+    <div class="side-foot tabular"><span class="g">+10 Đúng</span> • <span class="r">−20 Sai</span> (mở lại chuông)</div>
+  </aside>`;
+}
+
+function renderPlayerView(s){
+  const totalQ = s.totalQuestions || 20;
+  let stageHtml = '';
+  if (s.phase === 'lobby') {
+    stageHtml = '<div class="player-card" style="text-align:center;font-weight:800;font-size:18px;background:var(--winner-gold)">Sẵn sàng tham gia!</div>';
+  } else if (s.phase === 'board') {
+    stageHtml = '<div class="player-card" style="text-align:center;font-weight:800;font-size:18px;background:var(--winner-gold)">Sẵn sàng cho câu tiếp theo!</div>';
+  } else if (s.phase === 'finished') {
+    const ranks = s.scores.map((v, i) => ({v, i})).sort((a, b) => b.v - a.v)
+      .map((x, idx) => `<div class="rank"><span>${idx + 1}. Nhóm ${x.i + 1}</span><strong class="tabular">${x.v} điểm</strong></div>`).join('');
+    stageHtml = `<div class="player-card"><h2 class="side-title" style="margin-bottom:10px">🏆 BẢNG XẾP HẠNG</h2><div class="rank-list">${ranks}</div></div>`;
+  } else {
+    const q = s.question;
+    const wrongChoices = s.wrongChoices || [];
+    const optsHtml = q.options.length ? `<div class="options-grid" style="margin-top:12px">${q.options.map((o, i) => {
+      const parsed = parseOption(o, i);
+      const isWrong = wrongChoices.includes(i) || (s.feedback?.choice === i && !s.feedback.correct);
+      const isGood = (s.feedback?.choice === i && s.feedback.correct) || (s.phase === 'reveal' && q.answer?.startsWith(o));
+      return `<button class="opt ${isGood ? 'good' : isWrong ? 'bad' : ''}" disabled>
+        <div class="opt-left"><span class="opt-badge">${esc(parsed.badge)}</span><span class="opt-label">${esc(parsed.body)}</span></div>
+        ${isGood ? '<span class="opt-mark">✓</span>' : isWrong ? '<span class="opt-mark">✕</span>' : ''}
+      </button>`;
+    }).join('')}</div>` : '';
+    const statusMsg = s.phase === 'open'
+      ? '🔔 MỞ CHUÔNG – GIÀNH QUYỀN TRẢ LỜI'
+      : s.phase === 'answer'
+      ? `🔔 NHÓM ${s.winner + 1} GIÀNH QUYỀN`
+      : 'ĐÁP ÁN';
+    stageHtml = `<div class="player-card">
+      <div class="meta-row" style="padding-bottom:8px">
+        <span class="tag-pill">CÂU ${String(s.active + 1).padStart(2, '0')} • ${esc(q.type)}</span>
+        <b class="tabular">${s.used.length}/${totalQ}</b>
+      </div>
+      <div class="question-text" style="margin-top:12px">${esc(q.text)}</div>
+      ${optsHtml}
+      <div class="status-strip" style="margin-top:14px;justify-content:center">
+        <span class="status-text">${statusMsg}</span>
+      </div>
+      <button class="buzz" ${s.phase !== 'open' || team < 0 || s.excluded.includes(team) ? 'disabled' : ''} onclick="act('buzz')">🔔<br>BẤM CHUÔNG</button>
+      ${s.phase === 'reveal' && q.answer ? `<div class="answer-box" style="margin-top:12px"><b>Đáp án:</b> ${esc(q.answer)}</div>` : ''}
+    </div>`;
+  }
+
+  const teamCards = s.scores.map((v, i) =>
+    `<div class="team ${s.winner === i ? 'win' : ''} ${s.excluded.includes(i) ? 'out' : ''}">
+      <div class="team-top"><span>Nhóm ${i + 1}</span></div>
+      <strong class="tabular ${v < 0 ? 'neg' : ''}">${v}</strong>
+    </div>`
+  ).join('');
+
+  $('playerStage').innerHTML = stageHtml;
+  $('playerTeams').innerHTML = teamCards;
+}
+
 function render(){
+  if (player) {
+    if (state) renderPlayerView(state);
+    return;
+  }
+
   if (admin && !isAdmin) {
-    unmountAdminChrome();
+    renderToolbar();
     if (!authChecked) {
-      $('content').innerHTML = '<section class="panel auth-box"><h2>Đang kết nối máy chủ…</h2></section>';
+      $('app').innerHTML = '<main class="workspace single"><section class="auth-card"><h2>Đang kết nối máy chủ…</h2></section></main>';
       return;
     }
-    $('content').innerHTML = `<section class="panel auth-box">
-      <h2>🔐 Nhập mã quản trị</h2>
-      <p>Trang điều khiển yêu cầu mã quản trị (<code>ADMIN_KEY</code>) để tránh người chơi bấm nhầm.</p>
-      <form onsubmit="submitAdminKey(event)">
-        <div class="input-row">
-          <input id="adminKeyInput" type="password" placeholder="Nhập mã quản trị..." autocomplete="off" autofocus>
-          <button id="toggleKeyBtn" type="button" class="secondary" onclick="toggleKeyVisibility()">Hiện</button>
-          <button id="adminLoginBtn" type="submit">Đăng nhập</button>
+    $('app').innerHTML = `<main class="workspace single">
+      <section class="auth-card">
+        <h2>🔐 Nhập mã quản trị</h2>
+        <p style="margin:0 0 12px;color:var(--muted)">Trang điều khiển yêu cầu mã quản trị (<code>ADMIN_KEY</code>) để tránh người chơi bấm nhầm.</p>
+        <form onsubmit="submitAdminKey(event)">
+          <div class="auth-row">
+            <input id="adminKeyInput" type="password" placeholder="Nhập mã quản trị..." autocomplete="off" autofocus>
+            <button id="toggleKeyBtn" type="button" class="btn btn-secondary" onclick="toggleKeyVisibility()">Hiện</button>
+            <button id="adminLoginBtn" type="submit" class="btn btn-primary">Đăng nhập</button>
+          </div>
+          <div id="authErr" style="min-height:20px;color:var(--wrong);font-weight:700;font-size:13.5px">${esc(authError)}</div>
+        </form>
+        <div class="hint">
+          <b>Cách lấy mã quản trị:</b>
+          <ul>
+            <li><b>Trên Render:</b> Vào Dashboard Render → chọn dịch vụ web → mục <b>Environment</b> để xem giá trị <code>ADMIN_KEY</code>, hoặc xem dòng <code>TRANG DIEU KHIEN</code> trong mục <b>Logs</b>.</li>
+            <li><b>Khi chạy máy cá nhân (local):</b> Mở <code>BAT_DAU.bat</code> và xem dòng <code>TRANG DIEU KHIEN</code> trong cửa sổ dòng lệnh.</li>
+          </ul>
         </div>
-        <div id="authErr" class="error" style="min-height:20px;font-weight:700">${esc(authError)}</div>
-      </form>
-      <div class="hint">
-        <b>Cách lấy mã quản trị:</b>
-        <ul>
-          <li><b>Trên Render:</b> Vào Dashboard Render → chọn dịch vụ web → mục <b>Environment</b> để xem giá trị <code>ADMIN_KEY</code>, hoặc xem dòng <code>TRANG DIEU KHIEN</code> trong mục <b>Logs</b>.</li>
-          <li><b>Khi chạy máy cá nhân (local):</b> Mở <code>BAT_DAU.bat</code> và xem dòng <code>TRANG DIEU KHIEN</code> trong cửa sổ dòng lệnh.</li>
-        </ul>
-      </div>
-      <a class="switch-link" href="/?role=player">Bạn là người chơi? Chuyển sang trang người chơi →</a>
-    </section>`;
+        <a class="switch-link" href="/?role=player">Bạn là người chơi? Chuyển sang trang người chơi →</a>
+      </section>
+    </main>`;
     return;
   }
 
@@ -460,84 +984,204 @@ function render(){
   if (!s) return;
   const totalQ = s.totalQuestions || 20;
   const canControl = admin && isAdmin;
+  renderToolbar();
 
-  const canPickTeam = canControl && (s.phase === 'open' || s.phase === 'answer');
-  $('teams').innerHTML = s.scores.map((v, i) => {
-    const excluded = s.excluded.includes(i);
-    const pickable = canPickTeam && !excluded;
-    return `<div class="team ${s.winner === i ? 'win' : ''} ${excluded ? 'out' : ''} ${pickable ? 'pickable' : ''}" ${pickable ? `onclick="act('pick_team',{team:${i}})" title="Bấm để chọn Nhóm ${i + 1} trả lời"` : ''}>Nhóm ${i + 1}<strong>${v}</strong>${canControl ? `<span class="small">${s.counts[i]} thiết bị</span>` : ''}</div>`;
-  }).join('');
+  let leftHtml = '';
+  let rightHtml = '';
 
-  if (canControl) {
-    $('top').style.display = s.phase === 'lobby' ? '' : 'none';
-  }
-
-  let h = '';
   if (s.phase === 'lobby') {
-    h = player
-      ? '<div class="panel status">Sẵn sàng tham gia!</div>'
-      : `<div class="panel"><div class="lobby-summary">${s.counts.filter(Boolean).length}/9 nhóm • ${s.counts.reduce((a, b) => a + b, 0)} thiết bị</div>${canControl ? `<div class="actions"><button onclick="act('start')">BẮT ĐẦU TRÒ CHƠI</button><button class="secondary" onclick="act('lock')">${s.locked ? 'Mở tham gia' : 'Khóa tham gia'}</button></div>` : ''}<div class="teams">${(s.members || []).map((m, i) => `<div class="team members"><b>Nhóm ${i + 1}</b>${m.map(x => `<div>${esc(x.name)} ${canControl ? `<button class="secondary" data-id="${esc(x.id)}" onclick="act('remove',{member:this.dataset.id})">×</button>` : ''}</div>`).join('')}</div>`).join('')}</div></div>`;
+    const teamCount = s.counts.filter(Boolean).length;
+    const devCount = s.counts.reduce((a, b) => a + b, 0);
+    leftHtml = `<section class="stage-card" aria-label="Sảnh chờ tham gia">
+      <div class="meta-row">
+        <span class="tag-pill">SẢNH CHỜ • KẾT NỐI NGƯỜI CHƠI</span>
+        <span class="lobby-stats tabular">${teamCount}/9 nhóm • ${devCount} thiết bị</span>
+      </div>
+      <div class="lobby-stage">
+        <div id="top" class="qr-frame"><img src="/qr" alt="QR tham gia"></div>
+        <div style="font-weight:800;font-size:18px">QUÉT MÃ QR ĐỂ THAM GIA</div>
+        <a class="lobby-url" href="${playerUrl}" target="_blank">${playerUrl}</a>
+      </div>
+      ${canControl ? `<div class="action-bar" style="justify-content:center">
+        <button class="btn btn-primary" style="padding:12px 26px;font-size:15px" onclick="act('start')">BẮT ĐẦU TRÒ CHƠI</button>
+        <button class="btn btn-secondary" style="padding:12px 20px;font-size:15px" onclick="act('lock')">${s.locked ? 'Mở tham gia' : 'Khóa tham gia'}</button>
+      </div>` : ''}
+    </section>`;
+
+    const memberBoxes = (s.members || Array.from({length: 9}, () => [])).map((m, i) => `
+      <div class="member-card members">
+        <div class="member-head"><span>Nhóm ${i + 1}</span><span class="tabular" style="color:var(--muted)">${s.counts[i]}</span></div>
+        <div class="member-list">${m.length ? m.map(x => `<div class="member-chip"><span>${esc(x.name)}</span>${canControl ? `<button type="button" data-id="${esc(x.id)}" onclick="act('remove',{member:this.dataset.id})">×</button>` : ''}</div>`).join('') : '<span style="font-size:11.5px;color:var(--muted);opacity:.7">Chưa có</span>'}</div>
+      </div>
+    `).join('');
+
+    rightHtml = `<aside class="side-card" aria-label="Danh sách thành viên 9 nhóm">
+      <div class="side-head">
+        <div class="side-head-row">
+          <h2 class="side-title">DANH SÁCH 9 NHÓM</h2>
+          <span class="live-pill"><span class="live-dot"></span>${s.locked ? 'Đã khóa' : 'Đang mở'}</span>
+        </div>
+        <p class="side-sub">Quét QR trên điện thoại để vào nhóm của mình</p>
+      </div>
+      <div class="members-grid">${memberBoxes}</div>
+      <div class="side-foot tabular">${teamCount}/9 nhóm đã sẵn sàng • ${devCount} thiết bị đang kết nối</div>
+    </aside>`;
   } else if (s.phase === 'board') {
-    h = player
-      ? '<div class="panel status">Sẵn sàng cho câu tiếp theo!</div>'
-      : `<section class="panel"><div class="bar"><b>CHỌN Ô CÂU HỎI</b><span>${s.used.length}/${totalQ} đã hoàn thành</span></div><br><div class="board">${Array.from({length: totalQ}, (_, i) => `<button class="tile" ${s.used.includes(i) || !canControl ? 'disabled' : ''} onclick="act('select',{n:${i}})">${s.used.includes(i) ? '✓' : String(i + 1).padStart(2, '0')}</button>`).join('')}</div></section>`;
+    const pct = Math.round((s.used.length / totalQ) * 100);
+    leftHtml = `<section class="stage-card" aria-label="Bảng chọn câu hỏi">
+      <div class="meta-row">
+        <span class="tag-pill">CHỌN Ô CÂU HỎI</span>
+        <div class="progress-wrap">
+          <span class="progress-text tabular">${s.used.length}/${totalQ} đã hoàn thành</span>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      <div class="board-grid">
+        ${Array.from({length: totalQ}, (_, i) => `<button class="tile" ${s.used.includes(i) || !canControl ? 'disabled' : ''} onclick="act('select',{n:${i}})">${s.used.includes(i) ? '✓' : String(i + 1).padStart(2, '0')}</button>`).join('')}
+      </div>
+    </section>`;
+    rightHtml = renderScoreboardSidebar(s, canControl);
   } else if (s.phase === 'finished') {
-    h = '<section class="panel"><h2>🏆 BẢNG XẾP HẠNG</h2>' +
-      s.scores.map((v, i) => ({v, i})).sort((a, b) => b.v - a.v).map((x, i) => `<div class="rank">${i + 1}. Nhóm ${x.i + 1} — ${x.v} điểm</div>`).join('') +
-      '</section>';
+    const sorted = s.scores.map((v, i) => ({v, i})).sort((a, b) => b.v - a.v);
+    const top3 = [sorted[1], sorted[0], sorted[2]];
+    const medals = ['🥈', '🥇', '🥉'];
+    const classes = ['second', 'first', 'third'];
+    leftHtml = `<section class="stage-card" aria-label="Bảng xếp hạng">
+      <div class="meta-row">
+        <span class="tag-pill">KẾT THÚC • ${totalQ}/${totalQ} CÂU HỎI</span>
+        <span class="progress-text">🏆 BẢNG XẾP HẠNG</span>
+      </div>
+      <div class="podium">
+        ${top3.map((x, idx) => `<div class="podium-col ${classes[idx]}">
+          <div class="podium-medal">${medals[idx]}</div>
+          <div class="podium-team">Nhóm ${x.i + 1}</div>
+          <div class="podium-score tabular">${x.v} điểm</div>
+        </div>`).join('')}
+      </div>
+      ${canControl ? `<div class="action-bar" style="justify-content:center">
+        <button class="btn btn-primary" onclick="if(confirm('Xóa toàn bộ điểm và chơi lại?'))act('reset')">Chơi lại ván mới</button>
+      </div>` : ''}
+    </section>`;
+
+    rightHtml = `<aside class="side-card" aria-label="Xếp hạng các nhóm còn lại">
+      <div class="side-head">
+        <div class="side-head-row"><h2 class="side-title">XẾP HẠNG CHI TIẾT</h2></div>
+        <p class="side-sub">Thứ hạng từ #1 đến #9</p>
+      </div>
+      <div class="rank-list" style="overflow-y:auto">
+        ${sorted.map((x, idx) => `<div class="rank"><span>${idx + 1}. Nhóm ${x.i + 1}</span><strong class="tabular">${x.v} điểm</strong></div>`).join('')}
+      </div>
+    </aside>`;
   } else {
     const q = s.question;
     const wrongChoices = s.wrongChoices || [];
+    const currentNum = s.active + 1;
+    const doneCount = Math.min(totalQ, s.used.length + (s.phase === 'reveal' ? 1 : 0));
+    const pct = Math.round((doneCount / totalQ) * 100);
     const feedbackText = s.feedback
       ? (s.feedback.team !== null && s.feedback.team !== undefined
         ? `Nhóm ${s.feedback.team + 1} • ${s.feedback.correct ? 'CHÍNH XÁC +10' : 'CHƯA CHÍNH XÁC −20'}`
-        : (s.feedback.correct ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC – CÁC NHÓM VẪN CÓ THỂ BẤM CHUÔNG'))
+        : (s.feedback.correct ? 'CHÍNH XÁC!' : 'CHƯA CHÍNH XÁC – MỞ CHUÔNG'))
       : '';
-    h = `<section class="panel">
-      <div class="bar"><span class="tag">CÂU ${s.active + 1} • ${esc(q.type)}</span><b>${s.used.length}/${totalQ}</b></div>
-      <div class="question">${esc(q.text)}</div>
-      <div class="options">${q.options.map((o, i) => {
-        const isWrong = wrongChoices.includes(i) || (s.feedback?.choice === i && !s.feedback.correct);
-        const isGood = (s.feedback?.choice === i && s.feedback.correct) || (s.phase === 'reveal' && q.answer?.startsWith(o));
-        const canClickOpt = canControl && (s.phase === 'open' || s.phase === 'answer') && !isWrong;
-        return `<button class="opt ${isGood ? 'good' : isWrong ? 'bad' : ''}" ${!canClickOpt ? 'disabled' : ''} onclick="act('choose',{choice:${i}})">${esc(o)}</button>`;
-      }).join('')}</div>
-      <div class="status">${s.phase === 'open' ? '🔔 MỞ CHUÔNG – GIÀNH QUYỀN TRẢ LỜI' : s.phase === 'answer' ? `🔔 NHÓM ${s.winner + 1} GIÀNH QUYỀN` : 'ĐÁP ÁN'}</div>
-      ${canControl && s.phase === 'open' ? '<p class="small" style="text-align:center;margin:8px 0 0">Đợi người chơi bấm chuông, hoặc bấm vào ô <b>Nhóm 1–9</b> ở trên để chọn nhóm trả lời (có thể bấm trực tiếp đáp án để kiểm tra).</p>' : ''}
-      ${canControl && s.phase === 'answer' && q.options.length ? '<p class="small" style="text-align:center;margin:8px 0 0">Bấm trực tiếp vào đáp án nhóm chọn để chấm tự động (+10 đúng / −20 sai).</p>' : ''}
-      ${s.feedback ? `<div class="status" style="background:${s.feedback.correct ? '#d9efd9' : '#f7d2c9'}">${feedbackText}</div>` : ''}
-      ${player ? `<button class="buzz" ${s.phase !== 'open' || team < 0 || s.excluded.includes(team) ? 'disabled' : ''} onclick="act('buzz')">🔔<br>BẤM CHUÔNG</button>` : ''}
-      ${s.phase === 'reveal' && q.answer ? `<div class="answer"><b>Đáp án:</b> ${esc(q.answer)}</div>` : ''}
-      ${canControl ? `<div class="actions">${s.phase === 'answer' && !q.options.length ? `<button class="good" onclick="act('correct')">✓ Đúng +10</button><button class="bad" onclick="act('wrong')">✕ Sai −20</button>` : ''}${s.phase !== 'reveal' ? `<button class="secondary" onclick="act('reveal')">Hiện đáp án / bỏ qua</button>` : `<button onclick="act('next')">Câu tiếp theo →</button>`}<button class="secondary" ${s.canUndo ? '' : 'disabled'} onclick="act('undo')">Hoàn tác điểm</button></div>` : ''}
+    const statusText = s.phase === 'open'
+      ? 'MỞ CHUÔNG – GIÀNH QUYỀN TRẢ LỜI'
+      : s.phase === 'answer'
+      ? `NHÓM ${s.winner + 1} GIÀNH QUYỀN`
+      : 'ĐÃ HIỆN ĐÁP ÁN';
+
+    const optsHtml = q.options.length
+      ? `<div class="options-grid">${q.options.map((o, i) => {
+          const parsed = parseOption(o, i);
+          const isWrong = wrongChoices.includes(i) || (s.feedback?.choice === i && !s.feedback.correct);
+          const isGood = (s.feedback?.choice === i && s.feedback.correct) || (s.phase === 'reveal' && q.answer?.startsWith(o));
+          const canClickOpt = canControl && (s.phase === 'open' || s.phase === 'answer') && !isWrong;
+          return `<button class="opt ${isGood ? 'good' : isWrong ? 'bad' : ''}" ${!canClickOpt ? 'disabled' : ''} onclick="act('choose',{choice:${i}})">
+            <div class="opt-left">
+              <span class="opt-badge">${esc(parsed.badge)}</span>
+              <span class="opt-label">${esc(parsed.body)}</span>
+            </div>
+            ${isGood ? '<span class="opt-mark">✓</span>' : isWrong ? '<span class="opt-mark">✕</span>' : ''}
+          </button>`;
+        }).join('')}</div>`
+      : `<div style="flex:1;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--border);border-radius:14px;background:var(--canvas);padding:20px;text-align:center;color:var(--muted);font-weight:600">
+          Câu hỏi tự luận / trả lời ngắn — Mời nhóm bấm chuông (hoặc MC chọn nhóm ở bảng điểm) rồi trả lời trực tiếp để chấm điểm.
+        </div>`;
+
+    leftHtml = `<section class="stage-card" aria-label="Sân khấu câu hỏi">
+      <div class="meta-row">
+        <span class="tag-pill">CÂU ${String(currentNum).padStart(2, '0')} • ${esc(q.type)}</span>
+        <div class="progress-wrap">
+          <span class="progress-text tabular">${String(s.used.length + 1).padStart(2, '0')} / ${totalQ}</span>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.max(5, pct)}%"></div></div>
+        </div>
+      </div>
+
+      <div class="question-wrap">
+        <h2 class="question-text">${esc(q.text)}</h2>
+      </div>
+
+      ${optsHtml}
+
+      <div class="status-strip">
+        <div class="status-left">
+          <span class="bell-dot">${ICONS.bell}</span>
+          <span class="status-text">${statusText}</span>
+        </div>
+        ${s.feedback ? `<span class="feedback-pill ${s.feedback.correct ? 'good' : 'bad'} tabular">${s.feedback.correct ? '✓' : '✕'} ${feedbackText}</span>` : ''}
+      </div>
+
+      ${s.phase === 'reveal' && q.answer ? `<div class="answer-box"><b>Đáp án:</b> ${esc(q.answer)}</div>` : ''}
+
+      ${canControl ? `<div class="action-bar">
+        <div class="action-group">
+          ${s.phase === 'answer' && !q.options.length ? `<button class="btn btn-good" onclick="act('correct')">✓ Đúng +10</button><button class="btn btn-bad" onclick="act('wrong')">✕ Sai −20</button>` : ''}
+          ${s.phase !== 'reveal' ? `<button class="btn btn-secondary" onclick="act('reveal')">Hiện đáp án / bỏ qua</button>` : ''}
+          <button class="btn btn-secondary" ${s.canUndo ? '' : 'disabled'} onclick="act('undo')">Hoàn tác điểm</button>
+        </div>
+        ${s.phase === 'reveal' ? `<button class="btn btn-primary" onclick="act('next')">Câu tiếp theo →</button>` : ''}
+      </div>` : ''}
     </section>`;
+
+    rightHtml = renderScoreboardSidebar(s, canControl);
   }
-  $('content').innerHTML = h;
+
+  $('app').innerHTML = `<main class="workspace">${leftHtml}${rightHtml}</main>`;
 }
 
 if (isFile) {
-  $('content').innerHTML = `<section class="panel auth-box">
-    <h2>⚠️ Không thể mở trực tiếp tệp HTML</h2>
-    <p>Ứng dụng <b>Đấu trường tri thức</b> cần chạy qua máy chủ Python để đồng bộ câu hỏi, mã QR và tín hiệu bấm chuông giữa các thiết bị.</p>
-    <div class="hint">
-      <b>Cách chạy trên máy tính (Windows):</b>
-      <ul>
-        <li>Mở thư mục <code>dau-truong-v2</code> và nhấn đúp vào tệp <code>BAT_DAU.bat</code>.</li>
-        <li>Hoặc mở Terminal trong thư mục <code>dau-truong-v2</code> và chạy lệnh <code>python server.py</code>.</li>
-        <li>Giữ cửa sổ dòng lệnh mở và truy cập đường dẫn <code>TRANG DIEU KHIEN</code> được in ra.</li>
-      </ul>
-    </div>
-  </section>`;
+  document.body.classList.add('desktop-fit');
+  $('app').innerHTML = `<main class="workspace single">
+    <section class="auth-card">
+      <h2>⚠️ Không thể mở trực tiếp tệp HTML</h2>
+      <p style="margin:0 0 12px;color:var(--muted)">Ứng dụng <b>Đấu trường tri thức</b> cần chạy qua máy chủ Python để đồng bộ câu hỏi, mã QR và tín hiệu bấm chuông giữa các thiết bị.</p>
+      <div class="hint">
+        <b>Cách chạy trên máy tính (Windows):</b>
+        <ul>
+          <li>Mở thư mục <code>dau-truong-v2</code> và nhấn đúp vào tệp <code>BAT_DAU.bat</code>.</li>
+          <li>Hoặc mở Terminal trong thư mục <code>dau-truong-v2</code> và chạy lệnh <code>python server.py</code>.</li>
+          <li>Giữ cửa sổ dòng lệnh mở và truy cập đường dẫn <code>TRANG DIEU KHIEN</code> được in ra.</li>
+        </ul>
+      </div>
+    </section>
+  </main>`;
 } else if (player) {
   document.body.classList.add('player');
-  $('top').innerHTML = `<div class="panel">
-    <b>Tham gia trò chơi</b>
-    <p><input id="playerName" placeholder="Họ và tên" style="width:100%" value="${esc(sessionStorage.getItem('name') || '')}"></p>
-    <div class="input-row">
-      <select id="groupSelect"><option value="-1">Chọn nhóm</option>${Array.from({length: 9}, (_, i) => `<option value="${i}" ${team === i ? 'selected' : ''}>Nhóm ${i + 1}</option>`).join('')}</select>
-      <button onclick="join($('groupSelect').value)">Tham gia</button>
+  $('app').innerHTML = `<main class="player-main">
+    <div id="top" class="player-card">
+      <div style="font-weight:800;font-size:16px;margin-bottom:8px">Tham gia trò chơi</div>
+      <input id="playerName" placeholder="Họ và tên" style="width:100%;margin-bottom:10px" value="${esc(sessionStorage.getItem('name') || '')}">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <select id="groupSelect" style="flex:1;min-width:140px"><option value="-1">Chọn nhóm</option>${Array.from({length: 9}, (_, i) => `<option value="${i}" ${team === i ? 'selected' : ''}>Nhóm ${i + 1}</option>`).join('')}</select>
+        <button class="btn btn-primary" onclick="join($('groupSelect').value)">Tham gia</button>
+      </div>
+      <div id="joinBadge" class="join-badge" style="display:none"></div>
     </div>
-    <div id="joinBadge" class="join-badge" style="display:none"></div>
-  </div>`;
+    <div id="playerStage"></div>
+    <div class="player-card">
+      <div style="font-weight:800;font-size:14px;margin-bottom:8px;color:var(--muted)">BẢNG ĐIỂM 9 NHÓM</div>
+      <div id="playerTeams" class="player-teams"></div>
+    </div>
+  </main>`;
   updatePlayerBadge();
   if (team >= 0) {
     act('join', {team, name: sessionStorage.getItem('name') || 'Thành viên'}).then(ok => {
@@ -551,10 +1195,12 @@ if (isFile) {
   }
   poll();
 } else if (admin) {
+  document.body.classList.add('desktop-fit');
   render();
   poll();
 } else {
-  $('top').innerHTML = '<button class="secondary" onclick="enableAudio();toggleFullscreen()">Toàn màn hình / bật âm thanh</button>';
+  document.body.classList.add('desktop-fit');
+  renderToolbar();
   poll();
 }
 </script>
