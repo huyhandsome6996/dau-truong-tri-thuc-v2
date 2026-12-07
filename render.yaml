@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: dau-truong-tri-thuc-v2
+    runtime: python
+    plan: free
+    rootDir: dau-truong-v2
+    buildCommand: python --version
+    startCommand: python server.py
+    healthCheckPath: /state
+    envVars:
+      - key: NO_BROWSER
+        value: "1"
+      - key: ADMIN_KEY
+        generateValue: true

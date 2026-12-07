@@ -1,0 +1,9 @@
+ĐẤU TRƯỜNG TRI THỨC – PHIÊN BẢN 2
+
+1. Giải nén toàn bộ ZIP, cài Python 3 nếu chưa có.
+2. Mở BAT_DAU.bat; giữ cửa sổ máy chủ đang chạy. Cho phép Python qua Windows Firewall trên mạng riêng nếu được hỏi.
+3. Trang chính vừa điều khiển vừa trình chiếu. Bật âm thanh bằng nút thử âm thanh.
+4. Điện thoại cùng Wi-Fi quét QR, nhập họ tên và chọn nhóm. Kiểm tra danh sách và số thiết bị. Có thể khóa tham gia.
+5. Bắt đầu, chọn ô, nhóm bấm chuông. Nhấn lựa chọn A/B/C/D hoặc Đúng/Sai trên màn hình chính để chấm tự động. Câu không có lựa chọn dùng nút +10/-20. Không giới hạn thời gian. Sai mở chuông cho nhóm khác.
+6. Khi kết thúc câu, hiện đáp án và chuyển câu tiếp theo. Có thể hoàn tác điểm hoặc chơi lại.
+Lưu ý: không chia sẻ URL quản trị chứa key. Mạng Wi-Fi phải cho phép các thiết bị liên lạc với nhau. Điểm lưu trong bộ nhớ khi máy chủ đang chạy.
