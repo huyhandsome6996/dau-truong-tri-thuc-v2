@@ -196,6 +196,16 @@ async function toggleFullscreen(){
   }
 }
 
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+  if (e.key === 'k' || e.key === 'K' || e.code === 'KeyK') {
+    e.preventDefault();
+    toggleFullscreen();
+  }
+});
+
 function buildAdminUrl(k){
   const q = new URLSearchParams();
   q.set('role', 'admin');
@@ -212,7 +222,7 @@ function mountAdminChrome(){
   if (adminUiMounted) return;
   adminUiMounted = true;
   $('top').innerHTML = `<div class="panel join"><img src="/qr" alt="QR tham gia"><div><b>Quét QR để tham gia</b><br><a href="${playerUrl}" target="_blank">${playerUrl}</a><br><small>Quét mã QR hoặc mở liên kết trên điện thoại</small></div></div>`;
-  $('foot').innerHTML = '<div class="bar"><button class="secondary" onclick="toggleFullscreen()">Toàn màn hình</button><button class="secondary" onclick="enableAudio();sound(\'bell\')">🔊 Thử âm thanh</button><button class="secondary" onclick="if(confirm(\'Xóa toàn bộ điểm và chơi lại?\'))act(\'reset\')">Chơi lại</button><button class="secondary" onclick="logoutAdmin()">Đăng xuất quản trị</button></div>';
+  $('foot').innerHTML = '<div class="bar"><button class="secondary" onclick="toggleFullscreen()">Toàn màn hình (K)</button><button class="secondary" onclick="enableAudio();sound(\'bell\')">🔊 Thử âm thanh</button><button class="secondary" onclick="if(confirm(\'Xóa toàn bộ điểm và chơi lại?\'))act(\'reset\')">Chơi lại</button><button class="secondary" onclick="logoutAdmin()">Đăng xuất quản trị</button></div>';
 }
 
 function unmountAdminChrome(){
